@@ -67,6 +67,11 @@ function execute_tasks {
     TASK_CMD=${1}
     shift
     export -f "${TASK_CMD?}"
+    # The callers below already run in a pipeline. Avoid xargs and bash for one token.
+    if [[ $# -eq 1 && $1 != *[[:space:]]* && ( $TASK_CMD == get_clusters_sessions || $TASK_CMD == get_processes_perfomance ) ]]; then
+        "$TASK_CMD" "$1"
+        return $?
+    fi
     echo "${@}" | xargs -d' ' -P${MAX_THREADS} -I task_args bash -c "${TASK_CMD} \${@}" _ task_args
 }
 
@@ -126,7 +131,7 @@ function push_clusters_list {
 #  - если в первом параметре указано self, то выводится только список кластеров текущего сервера
 function pop_clusters_list {
 
-    find "${TMPDIR}" -maxdepth 1 -regextype awk -regex ".*_(${RAS_PORTS//,/|})" -name "$( basename "${CLSTR_CACHE}" )_*" |
+    find "${TMPDIR}" -maxdepth 1 -regextype awk -regex ".*_(${RAS_PORTS//,/|})" -name "${CLSTR_CACHE##*/}_*" |
         grep -qv "^$" || error "Не найдено ни одного файла списка кластеров!"
 
     # ВАЖНО: Для этого блока включается extglob (возможно имеет смысл переделать)
@@ -154,7 +159,7 @@ function check_clusters_cache {
     # Получим список менеджеров кластеров, в которых участвует данный сервер, следующего вида:
     #   <имя_сервера>:<номер_порта_0>[|<номер_порта_1>[|..<номер_порта_N>]]
     readarray -t RMNGR_LIST < <( if [ -z "${IS_WINDOWS}" ]; then pgrep -ax rphost; else
-        wmic path win32_process where "caption like 'rphost%'" get CommandLine /format:csv | grep rphost; fi |
+        powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name LIKE 'rphost%'\" | Select-Object -ExpandProperty CommandLine" | grep rphost; fi |
         sed -r 's/.*-regport ([^ ]+).*/\0|\1/; s/.*-reghost ([^ ]+).*\|/\1:/' | sort -u |
         awk -F: '{ if ( clstr_list[$1]== "" ) { clstr_list[$1]=$2 } \
             else { clstr_list[$1]=clstr_list[$1]"|"$2 } } \
@@ -212,8 +217,8 @@ function get_server_directory {
     if [ -z "${IS_WINDOWS}" ]; then
         pgrep -a ragent | sed -r 's/.*-d ([^ ]+).*/\1/'
     else
-        wmic path win32_process where "caption like 'ragent.exe'" get commandline /format:csv | \
-            awk -F, '/ragent/ { print $2 }' | sed -re 's/.*-d "([^"]+).*/\1/; s/^/\//; s/\\/\//g; s/://'
+        powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='ragent.exe'\" | Select-Object -ExpandProperty CommandLine" | \
+            grep ragent | sed -re 's/.*-d "([^"]+).*/\1/; s/^/\//; s/\\/\//g; s/://'
     fi | sed -re 's/(.*)[/]$/\1/' | sort -u | grep -v "^$"
     #TODO: Возможно имеет смысл задавать значение SRV1CV8_DATA в случае если его не удалось определить из строки запуска
     # т.е. в списке значений будет пресутствовать пустая строка

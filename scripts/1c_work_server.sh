@@ -7,6 +7,13 @@
 # Email: fedotov@kaminsoft.ru
 #
 
+if [[ ${1-} == memory && ( ${OSTYPE-} == msys* || ${OSTYPE-} == cygwin ) ]]; then
+    dir=${0//\\//}
+    if [[ $dir == */* ]]; then dir=${dir%/*}; else dir=.; fi
+    helper=$(cygpath -aw "$dir/1c_memory.ps1") || exit 1
+    exec powershell.exe -NoProfile -NonInteractive -File "$helper"
+fi
+
 WORK_DIR=$(dirname "${0}" | sed -r 's/\\/\//g; s/^(.{1}):/\/\1/')
 
 # Включить опцию extglob если отключена (используется в 1c_common_module.sh)
@@ -73,7 +80,7 @@ function get_locks_info {
 
     STORE_PERIOD=30 # Срок хранения архивов ТЖ, содержащих информацию о проблемах - 30 дней
 
-    WAIT_LIMIT=${1}
+    WAIT_LIMIT=${1:-20}   # Порог ожидания на блокировке, сек (по умолчанию 20)
 
     function save_logs {
         if [[ $(echo "${1}" | grep -ic "${HOSTNAME}") -ne 0 ]]; then
@@ -91,20 +98,44 @@ function get_locks_info {
 
     echo "lock: $(cat "${LOG_DIR}"/rphost_*/"${LOG_FILE}.log" 2>/dev/null | grep -c ',TLOCK,')"
 
+    # ФИКС 26.10.2026 (v2, слит с локальным патчем сервера): wait = МАКСИМУМ DUR среди
+    # всех TLOCK часа (было: сумма DUR только у событий с WaitConnections — почти все
+    # ожидания выпадали из подсчёта). По объектам — максимум на объект, топ-10 по убыванию.
+    # printf с \n: readarray делит по строкам, парсер ниже ждёт RESULT[0]=timeout, [1]=deadlock,
+    # [2]=wait, [3+]=объекты.
     readarray -t RESULT < <(cat "${LOG_DIR}"/rphost_*/"${LOG_FILE}.log" 2>/dev/null |
-        awk "/(TDEADLOCK|TTIMEOUT|TLOCK.*,WaitConnections=[0-9]+)/" |
+        awk "/,(TDEADLOCK|TTIMEOUT|TLOCK),/" |
         sed -re "s/[0-9]{2}:[0-9]{2}.[0-9]{6}-//; s/,[a-zA-Z\:]+=/,/g" |
         awk -F"," -v lts="${WAIT_LIMIT}" 'BEGIN {dl=0; to=0; lw=0} { if ($2 == "TDEADLOCK") {dl+=1}
             else if ($2 == "TTIMEOUT") { to+=1 }
-            else { lw+=$1; lws[$4"->"$6]+=$1; } }
-            END { print "timeout: "to"<nl>"; print "deadlock: "dl"<nl>"; print "wait: "lw/1000000"<nl>";
-            if ( lw > 0 ) { print "Ожидания на блокировках (установлен порог "lts" сек):<nl>";
-            for ( i in lws ) { print "> "i" - "lws[i]/1000000" сек.<nl>" } } }')
+            else { if ( $1+0 > lw+0 ) { lw=$1+0 }; if ( $1+0 > lws[$4"->"$6]+0 ) { lws[$4"->"$6]=$1+0 } } }
+            END { printf "timeout: %d<nl>\n", to; printf "deadlock: %d<nl>\n", dl; printf "wait: %.3f<nl>\n", lw/1000000;
+            if ( lw > 0 ) { printf "Ожидания на блокировках (максимум за час, порог %s сек):<nl>\n", lts;
+            n = asorti(lws, sorted, "@val_num_desc");
+            for ( j=1; j<=n && j<=10; j++ ) { printf "> %s - %.3f сек.<nl>\n", sorted[j], lws[sorted[j]]/1000000 } } }')
 
     echo "${RESULT[@]}" | perl -pe 's/<nl>\s?/\n/g'
 
-    if [[ "${RESULT[1]%<*}" != 0 || "${RESULT[3]%<*}" != 0 ||
-        $( awk -v value="${RESULT[5]%<*}" -v limit="${WAIT_LIMIT}" 'BEGIN { print ( value > limit ) }' ) == 1 ]]; then
+    # === ИСПРАВЛЕНО: извлечение числовых значений из сводки ===
+    # RESULT[0]="timeout: N", RESULT[1]="deadlock: N", RESULT[2]="wait: N"
+    TO_CNT="${RESULT[0]%<*}"; TO_CNT="${TO_CNT#*: }"
+    DL_CNT="${RESULT[1]%<*}"; DL_CNT="${DL_CNT#*: }"
+    WT_TOT="${RESULT[2]%<*}"; WT_TOT="${WT_TOT#*: }"
+
+    # Максимальное ожидание по одному контексту (строки "> контекст - N сек.")
+    WT_MAX=$(printf '%s\n' "${RESULT[@]:3}" |
+        awk -F' - ' '{ if ( $2 ~ /^[0-9]/ ) { v=$2+0; if ( v > m ) m=v } } END { print m+0 }')
+
+    # Проблема есть, если: есть таймауты, дедлоки или ожидание превысило порог
+    # (с 26.10 wait: в сводке — тоже максимум одиночного ожидания, WT_TOT = WT_MAX;
+    #  разбор строк объектов оставлен для надёжности)
+    PROBLEM=$(awk -v to="${TO_CNT:-0}" -v dl="${DL_CNT:-0}" -v wmax="${WT_MAX:-0}" \
+                    -v lts="${WAIT_LIMIT:-0}" \
+        'BEGIN { print ( to+0 > 0 || dl+0 > 0 || wmax+0 > lts+0 ) ? 1 : 0 }')
+
+    SRV_LIST=()
+
+    if [[ "${PROBLEM}" == 1 ]]; then
 
         shift; make_ras_params "${@}"
 
@@ -145,17 +176,16 @@ function get_memory_counts {
         ps -hwwp "${PROC_PIDS:-1}" -o comm,pid,rss,cmd -k pid |
             sed -re 's/^([^ ]+) +([0-9]+) +([0-9]+) +/\1,\2,\3,/'
     else
-        wmic path win32_process where "caption like 'ragent%' or caption like 'rmngr%' or caption like 'rphost%'" \
-            get caption,processid,workingsetsize,commandline /format:csv 2>/dev/null |
-            sed -re 's/^[^,]+,([^,]+),([^,]+),([^,]+),(.*)/\1,\3,\4,\2/'
+        # wmic заменён на PowerShell: вывод сразу в формате caption,pid,workingsetsize,commandline
+        powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name LIKE 'ragent%' OR Name LIKE 'rmngr%' OR Name LIKE 'rphost%'\" | ForEach-Object { \"\$(\$_.Name),\$(\$_.ProcessId),\$(\$_.WorkingSetSize),\$(\$_.CommandLine)\" }" 2>/dev/null
     fi | awk -F, -v proc_regex="${PROC_REGEX}" -v mem_in_kb="${IS_WINDOWS:-1024}" -v pid_hash="$( cat "${RPHOST_PID_HASH}" 2>/dev/null )" \
-        'BEGIN { split(proc_regex, proc_names, "|"); proc_regex+="[^,]*,[0-9]+,[0-9]+" } 
+        'BEGIN { split(proc_regex, proc_names, "|"); proc_regex+="[^,]*,[0-9]+,[0-9]+" }
         $0 ~ proc_regex {
             proc_name=gensub(/[.].+/,"","g",$1)
             proc_pids[proc_name][$2]
-            proc[proc_name,"memory"]+=$3 
+            proc[proc_name,"memory"]+=$3
             } END {
-                for ( i in proc_names ) { 
+                for ( i in proc_names ) {
                     proc_flag=""; pid_list=""; proc_name=proc_names[i]
                     switch (proc_name) {
                         case "ragent":
@@ -194,10 +224,11 @@ function dump_logs {
 }
 
 function get_physical_memory {
-    if [[ -z ${IS_WINDOWS} ]]; then
+    if [[ -z "${IS_WINDOWS}" ]]; then
         free -b | grep -m1 "^[^ ]" | awk '{ print $2 }'
     else
-        wmic computersystem get totalphysicalmemory /format:csv | awk -F, '/[0-9]+/ {print $2}'
+        # wmic заменён на PowerShell
+        powershell -NoProfile -Command "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"
     fi
 }
 
@@ -205,8 +236,8 @@ function get_available_perfomance {
 
     check_clusters_cache
 
-    ( execute_tasks get_processes_perfomance $( pop_clusters_list ) ) | grep -i "${HOSTNAME}" |
-        awk -F: '{ apc+=1; aps+=$2 } END { if ( apc > 0) { print aps/apc } else { print "0" } }'
+    execute_tasks get_processes_perfomance $( pop_clusters_list ) | grep -i "${HOSTNAME}" |
+        awk -F: '{ apc+=1; aps+=$2 } END { if ( apc > 0) { print aps/apc } else { print "0" } } '
 
 }
 
@@ -224,4 +255,3 @@ case ${1} in
     perfomance) shift; make_ras_params "${@}"; get_available_perfomance ;;
     *) error "${ERROR_UNKNOWN_MODE}" ;;
 esac
-

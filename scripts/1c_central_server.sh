@@ -78,7 +78,7 @@ function get_session_amounts {
 
     check_clusters_cache
 
-    ( execute_tasks get_clusters_sessions $( pop_clusters_list self ) ) | \
+    execute_tasks get_clusters_sessions $( pop_clusters_list self ) | \
         awk -F: -v OFS=':' '{ print $0; 
             if ($1 !~ /^IB/) { sc["all"]+=$2; sc["bg"]+=$3; sc["hb"]+=$4; sc["ws"]+=$5; sc["hs"]+=$6; sc["as"]+=$7;
                 if ( asd["cl"] < $8 ) { asd["cl"]=$8; } 
