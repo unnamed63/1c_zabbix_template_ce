@@ -1,0 +1,1407 @@
+{
+  "zabbix_export": {
+    "version": "8.0",
+    "template_groups": [
+      {
+        "uuid": "a571c0d144b14fd4a87a9d9b2aa9fcd6",
+        "name": "Templates/Applications"
+      },
+      {
+        "uuid": "ee9eb2cc7db04ba59956d7c72a2fabdb",
+        "name": "Templates/Kaminsoft"
+      }
+    ],
+    "templates": [
+      {
+        "uuid": "c080207928df4af39b139161b3890077",
+        "template": "Template App 1C Enterprise Central Server",
+        "name": "Template App 1C Enterprise Central Server",
+        "description": "Шаблон для мониторинга центального сервера 1С Предприятия\n\nПодробнее https://slothfk.github.io/1c_zabbix_template_ce/",
+        "groups": [
+          {
+            "name": "Templates/Applications"
+          },
+          {
+            "name": "Templates/Kaminsoft"
+          }
+        ],
+        "items": [
+          {
+            "uuid": "36897cdf5cfc4b77aab8761e0a5aa29e",
+            "name": "[1С/Инфобаза] Ограничения",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.cs.ib.restrictions",
+            "delay": "5m",
+            "history": "0",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              }
+            ]
+          },
+          {
+            "uuid": "f158947ba96a4eaab40f45c0ad29b1a3",
+            "name": "[1С/Сеансы] Количество активных",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.as",
+            "history": "90d",
+            "description": "Число сеансов, имеющих активный серверный вызов",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+):\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "997d6e6748da4bca8c715a46167c156c",
+            "name": "[1С/Сеансы] Количество фоновых заданий",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.bg",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:(\\d+):\\d+:\\d+:\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "9b52a39c47ea417eb6fcce301caf5c4e",
+            "name": "[1С/Сеансы] Текущая длительность вызова фонового задания",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.bgd",
+            "history": "90d",
+            "value_type": "FLOAT",
+            "units": "s",
+            "description": "Максимальное значение длительности среди серверных вызовов фоновых заданий, выполняющихся в настоящий момент",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              },
+              {
+                "type": "MULTIPLIER",
+                "parameters": [
+                  "0.001"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "94dcde98f07e4973910874441c568a6c",
+            "name": "[1С/Сеансы] Текущая длительность пользовательского вызова",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.cld",
+            "history": "90d",
+            "value_type": "FLOAT",
+            "units": "s",
+            "description": "Максимальное значение длительности среди пользовательских (интерактивных) серверных вызовов, выполняющихся в настоящий момент",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              },
+              {
+                "type": "MULTIPLIER",
+                "parameters": [
+                  "0.001"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "afb01046a41c43d58737072a2716192d",
+            "name": "[1С/Сеансы] Количество спящих",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.hb",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:(\\d+):\\d+:\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "63f6abd952c44d6eb12058dc698036b5",
+            "name": "[1С/Сеансы] Текущая длительность вызова http-сервиса",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.hsd",
+            "history": "90d",
+            "value_type": "FLOAT",
+            "units": "s",
+            "description": "Максимальное значение длительности среди серверных вызовов http-сервисов, выполняющихся в настоящий момент",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              },
+              {
+                "type": "MULTIPLIER",
+                "parameters": [
+                  "0.001"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "f95b0884711c46ecb33b6f293a50aa08",
+            "name": "[1С/Сеансы] Количество http-сервисов",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.http",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "8ed077f7656e46ea998632f92983f8b4",
+            "name": "[1С/Сеансы] Общее количество",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.total",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:(\\d+):\\d+:\\d+:\\d+:\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "d0b9e3206ef144e896a88433e0b6ad69",
+            "name": "[1С/Сеансы] Количество веб-сервисов",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.ws",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:(\\d+):\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "e944803821044c8b8f6459c1766d005f",
+            "name": "[1С/Сеансы] Текущая длительность вызова веб-сервиса",
+            "type": "DEPENDENT",
+            "key": "1c.cs.sessions.wsd",
+            "history": "90d",
+            "value_type": "FLOAT",
+            "units": "s",
+            "description": "Максимальное значение длительности среди серверных вызовов веб-сервисов, выполняющихся в настоящий момент",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              },
+              {
+                "type": "MULTIPLIER",
+                "parameters": [
+                  "0.001"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Сеансы"
+              }
+            ]
+          },
+          {
+            "uuid": "f0f8f45eefd14e69b086bdb1b02713ec",
+            "name": "[1С/Центральный сервер] Текущие сеансы",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "history": "0",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              }
+            ]
+          }
+        ],
+        "discovery_rules": [
+          {
+            "uuid": "dcf8cea672dc45c1b89f53bbc63f87df",
+            "name": "[1С/Центральный сервер] Кластеры",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.cs.clusters.discovery[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "delay": "1h",
+            "status": "DISABLED",
+            "lifetime": "30d",
+            "enabled_lifetime_type": "DISABLE_NEVER",
+            "item_prototypes": [
+              {
+                "uuid": "f6922bd7066d4932af19f67ebf519333",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество активных сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.as[{#CLSTR_UUID}]",
+                "description": "Число сеансов кластера, имеющих активный серверный вызов",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "ab05b88fce664f78ab9d7236b6393db0",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Текущая длительность вызова фонового задания",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.bgd[{#CLSTR_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности сред серверных вызовов фоновых заданий, выполняющихся в настоящий момент в данном кластере",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "14f4dcbecda5473392098d1fbd2eaf6c",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество сеансов фоновых заданий",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.bg[{#CLSTR_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:(\\d+):\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "4d03f4c517e7446787c82daa374af104",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Текущая длительность пользовательского вызова",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.cld[{#CLSTR_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности среди пользовательских (интерактивных) серверных вызовов, выполняющихся в настоящий момент в данном кластере",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "d8c62ee5f0e74c548250600ec38c7a29",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество спящих сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.hb[{#CLSTR_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:(\\d+):\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "e5a0cbcb5c8c469d8174b7ac723fcb2e",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Текущая длительность вызова http-сервиса",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.hsd[{#CLSTR_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности сред серверных вызовов http-сервисов, выполняющихся в настоящий момент в данном кластере",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "86d86b68e0d14ffdad5e1084f2a8a7ad",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество сеансов http-сервисов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.hs[{#CLSTR_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "0eb01cf85d7849f6a06b3eabd4d1ce4f",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Общее количество сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.total[{#CLSTR_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:(\\d+):\\d+:\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "33fdd5dc1ea943038b1fdacbff7d6881",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Текущая длительность вызова веб-сервиса",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.wsd[{#CLSTR_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности сред серверных вызовов веб-сервисов, выполняющихся в настоящий момент в данном кластере",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "3a81e2df5ba748f797cbd089c71fe6bd",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество сеансов веб-сервисов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.ws[{#CLSTR_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:(\\d+):\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              }
+            ],
+            "graph_prototypes": [
+              {
+                "uuid": "63b5ee92945047238946433ad87d392d",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Максимальная длительность текущего вызова",
+                "graph_items": [
+                  {
+                    "color": "199C0D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.cld[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "1",
+                    "color": "F63100",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.bgd[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "2",
+                    "color": "2774A4",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.wsd[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "3",
+                    "color": "F7941D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.hsd[{#CLSTR_UUID}]"
+                    }
+                  }
+                ]
+              },
+              {
+                "uuid": "ecae4094dcdf406da4fd341ea3cce480",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Текущие сеансы",
+                "graph_items": [
+                  {
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "199C0D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.total[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "1",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "F63100",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.bg[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "2",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "2774A4",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.hb[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "3",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "F7941D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.ws[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "4",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "FC6EA3",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.hs[{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "5",
+                    "color": "6C59DC",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.as[{#CLSTR_UUID}]"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "2d894ccd65964e46b69a29f1fd27ef8e",
+            "name": "[1С/Центральный сервер] Информационные базы",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.cs.infobases.discovery[{$IBNAME_WITH_CLSTR},{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "delay": "1h",
+            "lifetime": "30d",
+            "enabled_lifetime_type": "DISABLE_NEVER",
+            "item_prototypes": [
+              {
+                "uuid": "cc19c32f286b41698d704d91d8943cf5",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Блокировка регламентных заданий",
+                "type": "DEPENDENT",
+                "key": "1c.cs.ib.sched_deny[{#IB_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID},\\d+,(\\d+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.ib.restrictions"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Информация"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "c18f6aa099a145cdb32c86d68fcf83bf",
+                    "expression": "last(/Template App 1C Enterprise Central Server/1c.cs.ib.sched_deny[{#IB_UUID}])=1",
+                    "name": "[1С/Ифобаза/{#IB_NAME}] Включена блокировка регламентных заданий",
+                    "priority": "AVERAGE"
+                  }
+                ]
+              },
+              {
+                "uuid": "4eb2d9e94570431eadb084a8ef7df09b",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Блокировка начала сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.ib.sess_deny[{#IB_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID},(\\d+),\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.ib.restrictions"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Информация"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "070b339056f64ef9b4792ec05196c0c2",
+                    "expression": "last(/Template App 1C Enterprise Central Server/1c.cs.ib.sess_deny[{#IB_UUID}])=1",
+                    "name": "[1С/Ифобаза/{#IB_NAME}] Включена блокировка начала сеансов",
+                    "priority": "AVERAGE"
+                  }
+                ]
+              },
+              {
+                "uuid": "e779c182f0d546b1bb3e84bc1ee8be16",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Сеанс длительного пользовательского вызова",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.asu[{#IB_UUID}]",
+                "history": "14d",
+                "value_type": "TEXT",
+                "description": "Пользовательский сеанс (имя пользователя, номер сеанса) с самым долгим активным текущим вызовом (время вызова текущее)",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(.*)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "c9ff18ca576d412d99a61280f343dee2",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество активных сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.as[{#IB_UUID}]",
+                "description": "Число сеансов информационной базы, имеющих активный серверный вызов",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "e4b69279bb5d4c5ab00598df27237996",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Текущая длительность вызова фонового задания",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.bgd[{#IB_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности среди серверных вызовов фоновых заданий, выполняющихся в настоящий момент в данной информационной базе",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "cb8b060003c54a9a8fe0b62b6f22d5aa",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество сеансов фоновых заданий",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.bg[{#IB_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:(\\d+):\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "7e45bdcc0c304de9a12a57db904d0171",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Текущая длительность пользовательского вызова",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.cld[{#IB_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности среди пользовательских (интерактивных) серверных вызовов, выполняющихся в настоящий момент в данной информационной базе",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "1237260ec7134c9eb1811258fc716b95",
+                    "expression": "last(/Template App 1C Enterprise Central Server/1c.cs.sessions.cld[{#IB_UUID}])>{$CALL_DUR_THRESHOLD}",
+                    "name": "[1С/Ифобаза/{#IB_NAME}] Превышен порог длительности пользовательского вызова",
+                    "priority": "AVERAGE"
+                  }
+                ]
+              },
+              {
+                "uuid": "b900ab12df654e7cbe88ea0c8c28cd26",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество спящих сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.hb[{#IB_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:(\\d+):\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "789d5053a46a45999f2a275a99c6abaf",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Текущая длительность вызова http-сервиса",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.hsd[{#IB_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности среди серверных вызовов http-сервисов, выполняющихся в настоящий момент в данной информационной базе",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "daed482ac61443b2ada2c91a189c27e9",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество сеансов http-сервисов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.hs[{#IB_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "88bd0a08571c4bf3914be55cfae1f11d",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Общее количество сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.total[{#IB_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:(\\d+):\\d+:\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "627b00967a3b4f72a21c8d4dc1b76c92",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Текущая длительность вызова веб-сервиса",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.wsd[{#IB_UUID}]",
+                "value_type": "FLOAT",
+                "units": "s",
+                "description": "Максимальное значение длительности среди серверных вызовов веб-сервисов, выполняющихся в настоящий момент в данной информационной базе",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  },
+                  {
+                    "type": "MULTIPLIER",
+                    "parameters": [
+                      "0.001"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              },
+              {
+                "uuid": "d6780483fde94e81b2bd74bd3326d190",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество сеансов веб-сервисов",
+                "type": "DEPENDENT",
+                "key": "1c.cs.sessions.ws[{#IB_UUID}]",
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:(\\d+):\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.cs.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Сеансы"
+                  }
+                ]
+              }
+            ],
+            "graph_prototypes": [
+              {
+                "uuid": "3df1e575675c429cb01c4829ad62cb2a",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Максимальная длительность текущего вызова",
+                "graph_items": [
+                  {
+                    "color": "199C0D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.cld[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "1",
+                    "color": "F63100",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.bgd[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "2",
+                    "color": "2774A4",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.wsd[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "3",
+                    "color": "F7941D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.hsd[{#IB_UUID}]"
+                    }
+                  }
+                ]
+              },
+              {
+                "uuid": "391a49d2b1204d4fa35708fd0151c7cf",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Текущие сеансы",
+                "graph_items": [
+                  {
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "199C0D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.total[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "1",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "F63100",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.bg[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "2",
+                    "color": "2774A4",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.hb[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "3",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "F7941D",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.ws[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "4",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "FC6EA3",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.hs[{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "5",
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "6C59DC",
+                    "item": {
+                      "host": "Template App 1C Enterprise Central Server",
+                      "key": "1c.cs.sessions.as[{#IB_UUID}]"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "85c582551f584cf69d9cf93296e8ddfa",
+            "name": "[1С/Центральный сервер] Сервисы RAS",
+            "type": "SCRIPT",
+            "key": "1c.cs.ras.discovery[{$RAS_PORTS}]",
+            "delay": "1h",
+            "params": "var ports = JSON.parse(value).ports.split(','), rows = [], seen = {};\nfor (var i = 0; i < ports.length; i++) {\n    var p = ports[i].trim();\n    if (!/^[1-9][0-9]{0,4}$/.test(p) || Number(p) > 65535) {\n        throw 'Invalid RAS port at position ' + (i + 1);\n    }\n    if (!seen[p]) {\n        rows.push({\"{#RAS_PORT}\": p});\n        seen[p] = true;\n    }\n}\nreturn JSON.stringify(rows);",
+            "lifetime": "30d",
+            "enabled_lifetime_type": "DISABLE_NEVER",
+            "item_prototypes": [
+              {
+                "uuid": "0789e1879ff145c99000bb2d7b0fc629",
+                "name": "[1С/Центральный сервер] Статус сервиса RAS (порт {#RAS_PORT})",
+                "type": "SIMPLE",
+                "key": "net.tcp.service[tcp,,{#RAS_PORT}]",
+                "delay": "30s",
+                "valuemap": {
+                  "name": "Service state"
+                },
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Доступность"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "b9caebcb9317423d88f922d1cf5b9306",
+                    "expression": "last(/Template App 1C Enterprise Central Server/net.tcp.service[tcp,,{#RAS_PORT}])=0",
+                    "name": "[1С/Центральный сервер] Недоступен сервис RAS на порту {#RAS_PORT}",
+                    "priority": "HIGH"
+                  }
+                ]
+              }
+            ],
+            "parameters": [
+              {
+                "name": "ports",
+                "value": "{$RAS_PORTS}"
+              }
+            ]
+          }
+        ],
+        "macros": [
+          {
+            "macro": "{$CALL_DUR_THRESHOLD}",
+            "value": "60",
+            "description": "Порог длительности пользовательского вызова, сек"
+          },
+          {
+            "macro": "{$IBNAME_WITH_CLSTR}",
+            "value": "0",
+            "description": "Включать имя кластера в имя информационной базы"
+          },
+          {
+            "macro": "{$RAS_PASS}",
+            "description": "Пароль администратора кластера"
+          },
+          {
+            "macro": "{$RAS_PORTS}",
+            "value": "1545",
+            "description": "Порты сервиса RAS (если используется несколько сервисов, то указываются через запятую)"
+          },
+          {
+            "macro": "{$RAS_TIMEOUT}",
+            "value": "1.5",
+            "description": "Время ожидания ответа от сервиса RAS, сек"
+          },
+          {
+            "macro": "{$RAS_USER}",
+            "description": "Имя пользователя - администратора кластера"
+          }
+        ],
+        "valuemaps": [
+          {
+            "uuid": "598ba60cff3f480c9eede8c5b467b1cf",
+            "name": "Service state",
+            "mappings": [
+              {
+                "value": "0",
+                "newvalue": "Down"
+              },
+              {
+                "value": "1",
+                "newvalue": "Up"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "graphs": [
+      {
+        "uuid": "76d4b897330947fb8a54c97cca4a5b5e",
+        "name": "[1С/Центральный сервер] Максимальная длительность текущего вызова",
+        "graph_items": [
+          {
+            "color": "199C0D",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.cld"
+            }
+          },
+          {
+            "sortorder": "1",
+            "color": "F63100",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.bgd"
+            }
+          },
+          {
+            "sortorder": "2",
+            "color": "2774A4",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.wsd"
+            }
+          },
+          {
+            "sortorder": "3",
+            "color": "F7941D",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.hsd"
+            }
+          }
+        ]
+      },
+      {
+        "uuid": "20b15868520d4f179c12c09acd3e1da8",
+        "name": "[1С/Центральный сервер] Текущие сеансы",
+        "graph_items": [
+          {
+            "drawtype": "GRADIENT_LINE",
+            "color": "199C0D",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.total"
+            }
+          },
+          {
+            "sortorder": "1",
+            "drawtype": "GRADIENT_LINE",
+            "color": "F63100",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.bg"
+            }
+          },
+          {
+            "sortorder": "2",
+            "drawtype": "GRADIENT_LINE",
+            "color": "2774A4",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.hb"
+            }
+          },
+          {
+            "sortorder": "3",
+            "drawtype": "GRADIENT_LINE",
+            "color": "F7941D",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.ws"
+            }
+          },
+          {
+            "sortorder": "4",
+            "drawtype": "GRADIENT_LINE",
+            "color": "FC6EA3",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.http"
+            }
+          },
+          {
+            "sortorder": "5",
+            "drawtype": "GRADIENT_LINE",
+            "color": "6C59DC",
+            "item": {
+              "host": "Template App 1C Enterprise Central Server",
+              "key": "1c.cs.sessions.as"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
