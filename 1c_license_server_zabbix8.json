@@ -1,0 +1,991 @@
+{
+  "zabbix_export": {
+    "version": "8.0",
+    "template_groups": [
+      {
+        "uuid": "a571c0d144b14fd4a87a9d9b2aa9fcd6",
+        "name": "Templates/Applications"
+      },
+      {
+        "uuid": "ee9eb2cc7db04ba59956d7c72a2fabdb",
+        "name": "Templates/Kaminsoft"
+      }
+    ],
+    "templates": [
+      {
+        "uuid": "692e4dde46a94a57bd73097f678b901f",
+        "template": "Template App 1C License Files",
+        "name": "Template App 1C License Files",
+        "description": "Мониторинг файлов программных лицензий 1С",
+        "groups": [
+          {
+            "name": "Templates/Kaminsoft"
+          }
+        ],
+        "items": [
+          {
+            "uuid": "c983972e5f204894aef19d6d13754b0d",
+            "name": "[1С/Лицензии] Число клиентских лицензий",
+            "type": "DEPENDENT",
+            "key": "1c.licenses.clients",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.licenses.info"
+            },
+            "history": "90d"
+          },
+          {
+            "uuid": "ad7d789b8af44499b397b0c3c1b703eb",
+            "name": "[1С/Лицензии] Сводная информация",
+            "key": "1c.licenses.info",
+            "delay": "1h",
+            "history": "0",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              },
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ]
+          },
+          {
+            "uuid": "d724dd317fae4df286dc6bc0a1d2b9db",
+            "name": "[1С/Лицензии] Число серверных лицензий",
+            "type": "DEPENDENT",
+            "key": "1c.licenses.servers",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:(\\d+):(\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.licenses.info"
+            },
+            "history": "90d"
+          }
+        ],
+        "discovery_rules": [
+          {
+            "uuid": "1ebe0b51c4b74346b19f4e36c1fb2fa8",
+            "name": "[1C/Лицензии] Файлы лицензий",
+            "key": "1c.licenses.discovery",
+            "delay": "1h",
+            "item_prototypes": [
+              {
+                "uuid": "888a85e8847a416d89f57dc475754e9a",
+                "name": "[1С/Лицензии] Состояние файла лицензии ({#FILE})",
+                "key": "1c.license.check[{#PIN}-{#NUMBER}]",
+                "delay": "1h",
+                "value_type": "TEXT",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "8a8e054b244f4d6faa4c2abfa76d2df5",
+                    "expression": "find(/Template App 1C License Files/1c.license.check[{#PIN}-{#NUMBER}],#3,\"like\",\"Ok\")=0",
+                    "name": "[1С/Лицензии] Файл лицензии {#FILE} не прошел проверку",
+                    "priority": "HIGH"
+                  }
+                ],
+                "history": "90d"
+              },
+              {
+                "uuid": "540921905aed4688b0f95cb6963b5cd7",
+                "name": "[1С/Лицензии] Срок действия ({#FILE})",
+                "type": "DEPENDENT",
+                "key": "1c.license.deadline[{#FILE}]",
+                "value_type": "TEXT",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "{#FILE}:\\w+:(.*)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.licenses.info"
+                },
+                "trigger_prototypes": [
+                  {
+                    "uuid": "36da2140c6ab47f6a0a651a0076eee7c",
+                    "expression": "date()>last(/Template App 1C License Files/1c.license.deadline[{#FILE}])",
+                    "name": "[1С/Лицензии] Истек срок действия лицензии ({#FILE})",
+                    "priority": "HIGH"
+                  }
+                ],
+                "history": "90d"
+              },
+              {
+                "uuid": "838938d2630743d0bcb71b2abc53154e",
+                "name": "[1С/Лицензии] Тип лицензии ({#FILE})",
+                "type": "DEPENDENT",
+                "key": "1c.license.type[{#FILE}]",
+                "value_type": "TEXT",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "{#FILE}:(\\w+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.licenses.info"
+                },
+                "history": "90d"
+              }
+            ],
+            "lifetime": "30d",
+            "enabled_lifetime_type": "DISABLE_NEVER"
+          }
+        ]
+      },
+      {
+        "uuid": "ab82e3d4d7354a72b299851c6735eeb9",
+        "template": "Template App 1C Enterprise License Server",
+        "name": "Template App 1C Enterprise License Server",
+        "description": "Шаблон для мониторинга сервиса лицензирования сервера 1С Предприятия\r\n\r\nПодробнее https://slothfk.github.io/1c_zabbix_template_ce/",
+        "templates": [
+          {
+            "name": "Template App 1C License Files"
+          }
+        ],
+        "groups": [
+          {
+            "name": "Templates/Applications"
+          },
+          {
+            "name": "Templates/Kaminsoft"
+          }
+        ],
+        "items": [
+          {
+            "uuid": "268a3e29b90c404b941f31c5bd9a7c07",
+            "name": "[1С/Лицензии] Количество лицензий на клиенте",
+            "type": "DEPENDENT",
+            "key": "1c.ls.license.client",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:(\\d+):\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "triggers": [
+              {
+                "uuid": "ecebfe5a00574422800a54060b9352a6",
+                "expression": "last(/Template App 1C Enterprise License Server/1c.ls.license.client)>0",
+                "name": "[1С/Лицензии] Используются лицензии с клиентских компьютеров",
+                "status": "DISABLED",
+                "priority": "INFO",
+                "manual_close": "YES"
+              }
+            ],
+            "history": "90d"
+          },
+          {
+            "uuid": "1628f924dbf34a25949af450630f8d89",
+            "name": "[1С/Лицензии] Общее количество сеансов",
+            "type": "DEPENDENT",
+            "key": "1c.ls.license.total",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:(\\d+):\\d+:\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "history": "90d"
+          },
+          {
+            "uuid": "91b7a8a6f98c40a1a99b39e4e31768d8",
+            "name": "[1С/Лицензии] Количество уникальных пользователей",
+            "type": "DEPENDENT",
+            "key": "1c.ls.license.uniq",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:(\\d+):\\d+:\\d+:\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "history": "90d"
+          },
+          {
+            "uuid": "33fc4f45d38c4034831426231f06b62d",
+            "name": "[1С/Лицензии] Количество выданных лицензий",
+            "type": "DEPENDENT",
+            "key": "1c.ls.license.used",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:(\\d+):\\d+:\\d+:\\d+:\\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "history": "90d"
+          },
+          {
+            "uuid": "c41d8f6123e34a1eb199934584964d22",
+            "name": "[1С/Лицензии] Количество веб-клиентов",
+            "type": "DEPENDENT",
+            "key": "1c.ls.license.webclient",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "history": "90d"
+          },
+          {
+            "uuid": "bb64edc705944053b3c004fe319621e0",
+            "name": "[1С/Лицензии] Активные сеансы",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "history": "0",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              },
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ]
+          }
+        ],
+        "discovery_rules": [
+          {
+            "uuid": "6c04d0b5ffc8476ba06467415ad1249c",
+            "name": "[1С/Лицензии] Кластеры",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.ls.clusters.discovery[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "delay": "1h",
+            "lifetime": "90d",
+            "item_prototypes": [
+              {
+                "uuid": "93aa64ec83674e5c976b0c82137abe8e",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество лицензий на клиенте",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.client[cluster,{#CLSTR_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:(\\d+):\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "8445e202ed244a2ca414d1d78a1561f5",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Общее количество сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.total[cluster,{#CLSTR_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:(\\d+):\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "85451eb83e524e2098fe742603becaa4",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество уникальных пользователей",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.uniq[cluster,{#CLSTR_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:(\\d+):\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "21b616cea6d44b58b532a7138681ed79",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество выданных лицензий",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.used[cluster,{#CLSTR_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:(\\d+):\\d+:\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "b47d6cd50f654192a6609f9ff21a728d",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Количество веб-клиентов",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.webclient[cluster,{#CLSTR_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "CL#{#CLSTR_UUID}:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "c5ae29cbb04640829798a8335e546b90",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Процесс менеджера кластера",
+                "type": "ZABBIX_ACTIVE",
+                "key": "1c.ls.process[{#CLSTR_UUID},rmngr,{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Доступность"
+                  }
+                ],
+                "history": "90d"
+              },
+              {
+                "uuid": "30dbc6da80be46b8a45c706cee6f1e7e",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Рабочий процесс кластера",
+                "type": "ZABBIX_ACTIVE",
+                "key": "1c.ls.process[{#CLSTR_UUID},rphost,{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Доступность"
+                  }
+                ],
+                "history": "90d"
+              }
+            ],
+            "trigger_prototypes": [
+              {
+                "uuid": "44c00e3a8a03446cafbcc88cf95aa7bf",
+                "expression": "last(/Template App 1C Enterprise License Server/1c.ls.process[{#CLSTR_UUID},rmngr,{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}])=0 or last(/Template App 1C Enterprise License Server/1c.ls.process[{#CLSTR_UUID},rphost,{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}])=0",
+                "name": "[1С/Сервер лицензирования] Нарушена связь с кластером {#CLSTR_NAME}",
+                "priority": "HIGH",
+                "manual_close": "YES"
+              }
+            ],
+            "graph_prototypes": [
+              {
+                "uuid": "2b00b2e3c2a54ab5abcdddc400d7f214",
+                "name": "[1С/Кластер/{#CLSTR_NAME}] Использование активированных лицензий",
+                "graph_items": [
+                  {
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "1B5E20",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.used[cluster,{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "1",
+                    "color": "FFFFFF",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.uniq[cluster,{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "2",
+                    "color": "FC6EA3",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.client[cluster,{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "3",
+                    "color": "6C59DC",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.webclient[cluster,{#CLSTR_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "4",
+                    "color": "F7941D",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.total[cluster,{#CLSTR_UUID}]"
+                    }
+                  }
+                ]
+              }
+            ],
+            "enabled_lifetime_type": "DISABLE_NEVER"
+          },
+          {
+            "uuid": "9d8ea29def50468088813cd8540f0d9b",
+            "name": "[1С/Лицензии] Информационные  базы",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.ls.infobases.discovery[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "delay": "1h",
+            "item_prototypes": [
+              {
+                "uuid": "c08a2aad4ec74ff2902a5d72485897e1",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество лицензий на клиенте",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.client[infobase,{#IB_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:(\\d+):\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "7a9e88b8b12c4f05a231183167d4b0cb",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Общее количество сеансов",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.total[infobase,{#IB_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:(\\d+):\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "1930907c9b624de380e311920a87d5a1",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество уникальных пользователей",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.uniq[infobase,{#IB_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:(\\d+):\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "3b649cabeaf743e6a3419d736df27133",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество выданных лицензий",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.used[infobase,{#IB_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:(\\d+):\\d+:\\d+:\\d+:\\d+",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              },
+              {
+                "uuid": "6cb31a8c93854105b502d4e0e99fc695",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Количество веб-клиентов",
+                "type": "DEPENDENT",
+                "key": "1c.ls.license.webclient[infobase,{#IB_UUID}]",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "IB#{#IB_UUID}:\\d+:\\d+:\\d+:\\d+:(\\d+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.ls.sessions[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+                },
+                "history": "90d"
+              }
+            ],
+            "graph_prototypes": [
+              {
+                "uuid": "58035aade11d43a9bef5556852364e2f",
+                "name": "[1С/Инфобаза/{#IB_NAME}] Использование активированных лицензий",
+                "width": "800",
+                "height": "300",
+                "graph_items": [
+                  {
+                    "drawtype": "GRADIENT_LINE",
+                    "color": "1B5E20",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.used[infobase,{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "1",
+                    "color": "FFFFFF",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.uniq[infobase,{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "2",
+                    "color": "FC6EA3",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.client[infobase,{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "3",
+                    "color": "6C59DC",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.webclient[infobase,{#IB_UUID}]"
+                    }
+                  },
+                  {
+                    "sortorder": "4",
+                    "color": "F7941D",
+                    "item": {
+                      "host": "Template App 1C Enterprise License Server",
+                      "key": "1c.ls.license.total[infobase,{#IB_UUID}]"
+                    }
+                  }
+                ]
+              }
+            ],
+            "lifetime": "30d",
+            "enabled_lifetime_type": "DISABLE_NEVER"
+          }
+        ],
+        "macros": [
+          {
+            "macro": "{$LIC_UTIL_LIMIT}",
+            "value": "0.9"
+          },
+          {
+            "macro": "{$RAS_PASS}",
+            "description": "Пароль пользователя администратора кластера"
+          },
+          {
+            "macro": "{$RAS_PORTS}",
+            "value": "1545",
+            "description": "Порты сервиса RAS (если используется несколько сервисов, то указываются через запятую)"
+          },
+          {
+            "macro": "{$RAS_TIMEOUT}",
+            "value": "1.5",
+            "description": "Таймаут ожидания ответа от службы RAS"
+          },
+          {
+            "macro": "{$RAS_USER}",
+            "description": "Имя пользователя администратора кластера"
+          }
+        ],
+        "dashboards": [
+          {
+            "uuid": "9eda239cbb244b9791e768a5e80bc5e0",
+            "name": "[1С/Лицензии] Использование активированных лицензий по информационным базам",
+            "pages": [
+              {
+                "widgets": [
+                  {
+                    "type": "graph",
+                    "y": "0",
+                    "width": "72",
+                    "height": "5",
+                    "fields": [
+                      {
+                        "type": "GRAPH",
+                        "name": "graphid.0",
+                        "value": {
+                          "name": "[1С/Лицензии] Использование активированных лицензий",
+                          "host": "Template App 1C Enterprise License Server"
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "name": "reference",
+                        "value": "AAAAA"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "graphprototype",
+                    "y": "5",
+                    "width": "72",
+                    "height": "8",
+                    "fields": [
+                      {
+                        "type": "GRAPH_PROTOTYPE",
+                        "name": "graphid.0",
+                        "value": {
+                          "name": "[1С/Инфобаза/{#IB_NAME}] Использование активированных лицензий",
+                          "host": "Template App 1C Enterprise License Server"
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "name": "reference",
+                        "value": "BBBBB"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "fec5497deedd4d5fac48dfa0ed05afdc",
+            "name": "[1С/Лицензии] Использование активированных лицензий по кластерам",
+            "pages": [
+              {
+                "widgets": [
+                  {
+                    "type": "graph",
+                    "y": "0",
+                    "width": "72",
+                    "height": "5",
+                    "fields": [
+                      {
+                        "type": "GRAPH",
+                        "name": "graphid.0",
+                        "value": {
+                          "name": "[1С/Лицензии] Использование активированных лицензий",
+                          "host": "Template App 1C Enterprise License Server"
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "name": "reference",
+                        "value": "CCCCC"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "graphprototype",
+                    "y": "5",
+                    "width": "72",
+                    "height": "8",
+                    "fields": [
+                      {
+                        "type": "GRAPH_PROTOTYPE",
+                        "name": "graphid.0",
+                        "value": {
+                          "name": "[1С/Кластер/{#CLSTR_NAME}] Использование активированных лицензий",
+                          "host": "Template App 1C Enterprise License Server"
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "name": "reference",
+                        "value": "DDDDD"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "uuid": "c0e8ac9d31b2499292bff7896e70f98c",
+        "expression": "last(/Template App 1C Enterprise License Server/1c.ls.license.used)>=last(/Template App 1C Enterprise License Server/1c.licenses.clients)",
+        "name": "[1С/Лицензии] Использованы все доступные клиентские лицензии",
+        "priority": "HIGH",
+        "manual_close": "YES"
+      },
+      {
+        "uuid": "a98562cd817a4720b4216b43b65e3572",
+        "expression": "last(/Template App 1C Enterprise License Server/1c.ls.license.used)/last(/Template App 1C Enterprise License Server/1c.licenses.clients)>{$LIC_UTIL_LIMIT}",
+        "name": "[1С/Лицензии] Количество использованных лицензий близко к максимальному",
+        "priority": "AVERAGE",
+        "manual_close": "YES",
+        "dependencies": [
+          {
+            "name": "[1С/Лицензии] Использованы все доступные клиентские лицензии",
+            "expression": "last(/Template App 1C Enterprise License Server/1c.ls.license.used)>=last(/Template App 1C Enterprise License Server/1c.licenses.clients)"
+          }
+        ]
+      },
+      {
+        "uuid": "661a4865fc5642d1b440f2e4230cfff9",
+        "expression": "last(/Template App 1C Enterprise License Server/1c.ls.license.client)/last(/Template App 1C Enterprise License Server/1c.ls.license.total)>0.5",
+        "name": "[1С/Лицензии] Количество лицензий с клиентских компьютеров > 50%",
+        "status": "DISABLED",
+        "priority": "WARNING",
+        "manual_close": "YES"
+      }
+    ],
+    "graphs": [
+      {
+        "uuid": "e990a8ad538f46ae83ad05b8e9a8ad8c",
+        "name": "[1С/Лицензии] Использование активированных лицензий",
+        "height": "300",
+        "ymin_type_1": "FIXED",
+        "graph_items": [
+          {
+            "drawtype": "GRADIENT_LINE",
+            "color": "1B5E20",
+            "item": {
+              "host": "Template App 1C Enterprise License Server",
+              "key": "1c.ls.license.used"
+            }
+          },
+          {
+            "sortorder": "1",
+            "color": "FFFFFF",
+            "item": {
+              "host": "Template App 1C Enterprise License Server",
+              "key": "1c.ls.license.uniq"
+            }
+          },
+          {
+            "sortorder": "2",
+            "color": "FC6EA3",
+            "item": {
+              "host": "Template App 1C Enterprise License Server",
+              "key": "1c.ls.license.client"
+            }
+          },
+          {
+            "sortorder": "3",
+            "color": "6C59DC",
+            "item": {
+              "host": "Template App 1C Enterprise License Server",
+              "key": "1c.ls.license.webclient"
+            }
+          },
+          {
+            "sortorder": "4",
+            "color": "F7941D",
+            "item": {
+              "host": "Template App 1C Enterprise License Server",
+              "key": "1c.ls.license.total"
+            }
+          },
+          {
+            "sortorder": "5",
+            "color": "FF0000",
+            "item": {
+              "host": "Template App 1C Enterprise License Server",
+              "key": "1c.licenses.clients"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

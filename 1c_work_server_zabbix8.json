@@ -1,0 +1,996 @@
+{
+  "zabbix_export": {
+    "version": "8.0",
+    "template_groups": [
+      {
+        "uuid": "a571c0d144b14fd4a87a9d9b2aa9fcd6",
+        "name": "Templates/Applications"
+      },
+      {
+        "uuid": "ee9eb2cc7db04ba59956d7c72a2fabdb",
+        "name": "Templates/Kaminsoft"
+      }
+    ],
+    "templates": [
+      {
+        "uuid": "6e363c61459046aab79cc210625ccbd8",
+        "template": "Template App 1C Enterprise Work Server",
+        "name": "Template App 1C Enterprise Work Server",
+        "description": "Шаблон для мониторинга рабочего сервера 1С Предприятия\n\nПодробнее https://slothfk.github.io/1c_zabbix_template_ce/",
+        "groups": [
+          {
+            "name": "Templates/Applications"
+          },
+          {
+            "name": "Templates/Kaminsoft"
+          }
+        ],
+        "items": [
+          {
+            "uuid": "05139c6b93a74d948a46e0b35a0cad9d",
+            "name": "[1С/Серверные вызовы] ТОП{$TOP_LIST_SIZE} по суммарному количеству",
+            "key": "1c.ws.calls[{$LOG_DIR},count,{$TOP_LIST_SIZE}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "83c84a6d35fa4c98ba89df320ad6328e",
+            "name": "[1С/Серверные вызовы] ТОП{$TOP_LIST_SIZE}  по суммарному процессорному времени",
+            "key": "1c.ws.calls[{$LOG_DIR},cpu,{$TOP_LIST_SIZE}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "83fa74a638374e9da0e72c7d96e84e48",
+            "name": "[1С/Серверные вызовы] ТОП{$TOP_LIST_SIZE} по суммарной длительности",
+            "key": "1c.ws.calls[{$LOG_DIR},duration,{$TOP_LIST_SIZE}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "b1bf54b9a2e54522b1c70ad9b27a0826",
+            "name": "[1С/Серверные вызовы] ТОП{$TOP_LIST_SIZE} по средней длительности",
+            "key": "1c.ws.calls[{$LOG_DIR},dur_avg,{$TOP_LIST_SIZE}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "62ce6a75690a42dc925986c707bca26f",
+            "name": "[1С/Серверные вызовы] ТОП{$TOP_LIST_SIZE} по суммарному вводу-выводу",
+            "key": "1c.ws.calls[{$LOG_DIR},iobytes,{$TOP_LIST_SIZE}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "222b2f6af6c64274be9d561a52e101de",
+            "name": "[1С/Серверные вызовы] ТОП{$TOP_LIST_SIZE} \"ленивых\" вызовов",
+            "key": "1c.ws.calls[{$LOG_DIR},lazy,{$TOP_LIST_SIZE}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "d51ede9cc800424f9e0ed59f0cce7f92",
+            "name": "[1С/Серверные вызовы] ТОП{$TOP_LIST_SIZE} по максимальной памяти за вызов",
+            "key": "1c.ws.calls[{$LOG_DIR},memory,{$TOP_LIST_SIZE}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "f58f9a3a0b224db8b673dec068bcac65",
+            "name": "[1С/Рабочий сервер] Ошибки процессов",
+            "key": "1c.ws.excps[{$LOG_DIR}]",
+            "delay": "1h",
+            "history": "0",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              },
+              {
+                "tag": "Application",
+                "value": "[1С] Ошибки"
+              }
+            ],
+            "type": "ZABBIX_ACTIVE"
+          },
+          {
+            "uuid": "ce60fa1878aa412aa8efdefdf400c134",
+            "name": "[1С/Блокировки] Число взаимоблокировок",
+            "type": "DEPENDENT",
+            "key": "1c.ws.locks.deadlock",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "deadlock: (\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.locks[{$LOG_DIR},{$MAX_LOCK_WAIT},{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Управляемые блокировки"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "32fbedaad30d4298bf87f7bb3e92168c",
+                "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.locks.deadlock)>0",
+                "name": "[1С/Блокировки] Обнаружены взаимоблокировки",
+                "priority": "HIGH"
+              }
+            ]
+          },
+          {
+            "uuid": "ef79337023f347c79cc8e5347dfb6e7e",
+            "name": "[1С/Блокировки] Число блокировок",
+            "type": "DEPENDENT",
+            "key": "1c.ws.locks.lock",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "lock: (\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.locks[{$LOG_DIR},{$MAX_LOCK_WAIT},{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Управляемые блокировки"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "051a362a6a9d40edbc18fc6cf55c803d",
+                "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.locks.lock)=0",
+                "name": "[1С/Блокировки] Отсутствуют блокировки",
+                "priority": "INFO"
+              }
+            ]
+          },
+          {
+            "uuid": "83118d60d0a6434f81f06f31796bd694",
+            "name": "[1С/Блокировки] Число таймаутов",
+            "type": "DEPENDENT",
+            "key": "1c.ws.locks.timeout",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "timeout: (\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.locks[{$LOG_DIR},{$MAX_LOCK_WAIT},{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Управляемые блокировки"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "d311731eb9e846b980a998113f39c239",
+                "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.locks.timeout)>0",
+                "name": "[1С/Блокировки] Обнаружены таймауты",
+                "priority": "HIGH"
+              }
+            ]
+          },
+          {
+            "uuid": "be683d3985454dbe9cf77548b8c009b8",
+            "name": "[1С/Блокировки] Максимальное ожидание на блокировках",
+            "type": "DEPENDENT",
+            "key": "1c.ws.locks.wait",
+            "history": "90d",
+            "value_type": "FLOAT",
+            "units": "s",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "wait: (\\d+.?\\d*)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.locks[{$LOG_DIR},{$MAX_LOCK_WAIT},{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Управляемые блокировки"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "623102f29b6e45ad9829ca963c7e9a14",
+                "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.locks.wait)>{$MAX_LOCK_WAIT}",
+                "name": "[1С/Блокировки] Превышено пороговое значение ожидания на блокировках",
+                "priority": "HIGH"
+              }
+            ]
+          },
+          {
+            "uuid": "c71390ea9c9d410288c17e9c56de78c2",
+            "name": "[1С/Блокировки] Сводка",
+            "key": "1c.ws.locks[{$LOG_DIR},{$MAX_LOCK_WAIT},{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "delay": "1h",
+            "history": "90d",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              },
+              {
+                "tag": "Application",
+                "value": "[1С] Управляемые блокировки"
+              }
+            ],
+            "status": "DISABLED"
+          },
+          {
+            "uuid": "f5e328f266ad40d887526ec11aad0949",
+            "name": "[1С/Рабочий сервер] Объем памяти процессов",
+            "key": "1c.ws.memory",
+            "delay": "30s",
+            "history": "0",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              },
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ],
+            "type": "ZABBIX_ACTIVE"
+          },
+          {
+            "uuid": "0200a7d31c284f49a6a4b864c280585c",
+            "name": "[1С/Рабочий процесс] Доступная производительность",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.ws.perfs[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]",
+            "history": "90d",
+            "value_type": "FLOAT",
+            "description": "Среднее значение доступной производительности рабочих процессов данного сервера",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          },
+          {
+            "uuid": "6bc29776293c447b8a8aa11454fbe72c",
+            "name": "[1С/Агент сервера] Число процессов",
+            "type": "DEPENDENT",
+            "key": "1c.ws.ragent.count",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "ragent: (\\d+) \\d+ \\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          },
+          {
+            "uuid": "1f66b9bdfaa044449a1417edd04a9323",
+            "name": "[1С/Агент сервера] Режим отладки",
+            "type": "DEPENDENT",
+            "key": "1c.ws.ragent.debug",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "ragent: \\d+ \\d+ (\\d)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "e051539ec7664273b1f640de3422c433",
+                "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.ragent.debug)=1",
+                "name": "[1С/Рабочий сервер] Включен режим отладки",
+                "priority": "AVERAGE"
+              }
+            ]
+          },
+          {
+            "uuid": "a532292b30904a4cbc48ed5089d4a2bc",
+            "name": "[1С/Агент сервера] Количество исключений",
+            "type": "DEPENDENT",
+            "key": "1c.ws.ragent.excps",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "ragent: (\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.excps[{$LOG_DIR}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Ошибки"
+              }
+            ]
+          },
+          {
+            "uuid": "1d7ad404fe1f413686821133420aabf0",
+            "name": "[1С/Агент сервера] Объем памяти всех процессов",
+            "type": "DEPENDENT",
+            "key": "1c.ws.ragent.memory",
+            "history": "90d",
+            "units": "B",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "ragent: \\d+ (\\d+) \\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          },
+          {
+            "uuid": "d27a73b9342344fb8f63c5ec0664fe9c",
+            "name": "[1С/Рабочий сервер] Объем памяти сервера",
+            "type": "ZABBIX_ACTIVE",
+            "key": "1c.ws.ram",
+            "delay": "1h",
+            "history": "90d",
+            "units": "B",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          },
+          {
+            "uuid": "258ec3a57ff14f25abd9c6688133a1a2",
+            "name": "[1С/Менеджер кластера] Число процессов",
+            "type": "DEPENDENT",
+            "key": "1c.ws.rmngr.count",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "rmngr: (\\d+) \\d+",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          },
+          {
+            "uuid": "f9e3492d988748c4932261b31a9b299e",
+            "name": "[1С/Менеджер кластера] Количество исключений",
+            "type": "DEPENDENT",
+            "key": "1c.ws.rmngr.excps",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "rmngr: (\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.excps[{$LOG_DIR}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Ошибки"
+              }
+            ]
+          },
+          {
+            "uuid": "689307dd2f434ddc83e8aa84c30f64b8",
+            "name": "[1С/Менеджер кластера] Объем памяти всех процессов",
+            "type": "DEPENDENT",
+            "key": "1c.ws.rmngr.memory",
+            "history": "90d",
+            "units": "B",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "rmngr: \\d+ (\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          },
+          {
+            "uuid": "68966446521e4a40a1754f8266640f4f",
+            "name": "[1С/Рабочий процесс] Перемены в процессах",
+            "type": "DEPENDENT",
+            "key": "1c.ws.rphost.change",
+            "history": "90d",
+            "valuemap": {
+              "name": "[1С/Рабочий процесс] Перемены в процессах"
+            },
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "rphost: \\d+ \\d+ (\\d)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Устойчивость системы"
+              }
+            ]
+          },
+          {
+            "uuid": "e02559b8ca0245b780a357d76a1379d4",
+            "name": "[1С/Рабочий процесс] Число процессов",
+            "type": "DEPENDENT",
+            "key": "1c.ws.rphost.count",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "rphost: (\\d+) \\d+ \\d",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          },
+          {
+            "uuid": "f2c8c9b0d58947bf830aa5a18ad6776e",
+            "name": "[1С/Рабочий процесс] Количество исключений",
+            "type": "DEPENDENT",
+            "key": "1c.ws.rphost.excps",
+            "history": "90d",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "rphost: (\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.excps[{$LOG_DIR}]"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Ошибки"
+              }
+            ]
+          },
+          {
+            "uuid": "9c10714494de410bbf7efdbd9d0d7e6c",
+            "name": "[1С/Рабочий процесс] Объем памяти всех процессов",
+            "type": "DEPENDENT",
+            "key": "1c.ws.rphost.memory",
+            "history": "90d",
+            "units": "B",
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "rphost: \\d+ (\\d+) \\d",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.ws.memory"
+            },
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Производительность"
+              }
+            ]
+          }
+        ],
+        "macros": [
+          {
+            "macro": "{$EXCP_THRESHOLD}",
+            "value": "250",
+            "description": "Пороговое количество исключений на процесс"
+          },
+          {
+            "macro": "{$LOG_DIR}",
+            "value": "/var/log/1C",
+            "description": "Каталог технологического журнала"
+          },
+          {
+            "macro": "{$MAX_LOCK_WAIT}",
+            "value": "20",
+            "description": "Пороговая величина времени ожидания на управляемых блокировках, сек"
+          },
+          {
+            "macro": "{$RAS_PASS}",
+            "description": "Пароль пользователя администратора кластера"
+          },
+          {
+            "macro": "{$RAS_PORTS}",
+            "value": "1545",
+            "description": "Порты сервиса RAS (если используется несколько сервисов, то указываются через запятую)"
+          },
+          {
+            "macro": "{$RAS_TIMEOUT}",
+            "value": "1.5",
+            "description": "Таймаут ожидания ответа от службы RAS"
+          },
+          {
+            "macro": "{$RAS_USER}",
+            "description": "Имя пользователя администратора кластера"
+          },
+          {
+            "macro": "{$RPHOST_MAX_MEM}",
+            "value": "0.85",
+            "description": "Относительная допустимая величина объема памяти процессов rphost"
+          },
+          {
+            "macro": "{$TOP_LIST_SIZE}",
+            "value": "25",
+            "description": "Количество записей в TOP-списках"
+          }
+        ],
+        "valuemaps": [
+          {
+            "uuid": "88aca50b1143480d92bec5ca241c75ca",
+            "name": "[1С/Рабочий процесс] Перемены в процессах",
+            "mappings": [
+              {
+                "value": "0",
+                "newvalue": "изменений нет"
+              },
+              {
+                "value": "1",
+                "newvalue": "произошло изменение"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "uuid": "41a7e6dfff79457da4dfb9f52a1afbcb",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)>last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count)>0 or last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)>last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count)>0",
+        "name": "[1С/Агент сервера] Аномальное число процессов",
+        "priority": "AVERAGE",
+        "dependencies": [
+          {
+            "name": "[1С/Менеджер кластера] Нет запущенных процессов",
+            "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)>0"
+          },
+          {
+            "name": "[1С/Рабочий процесс] Нет запущенных процессов",
+            "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)>0"
+          }
+        ]
+      },
+      {
+        "uuid": "0bb546aee21c4bdb9cd278c92ae02db2",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.ragent.excps)/avg(/Template App 1C Enterprise Work Server/1c.ws.ragent.count,3600s)>{$EXCP_THRESHOLD}",
+        "name": "[1С/Агент сервера] Количество исключений свыше {$EXCP_THRESHOLD}",
+        "priority": "AVERAGE"
+      },
+      {
+        "uuid": "a8927a302a514a1d923a63eca4987fec",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)=0 and (last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count)>0 or last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count)>0)",
+        "name": "[1С/Агент сервера] Нет запущенных процессов",
+        "priority": "HIGH"
+      },
+      {
+        "uuid": "4039752b651049f29d39b6333f65e30a",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count)=0",
+        "name": "[1С/Кластер] Отсутствуют все процессы кластера",
+        "priority": "HIGH"
+      },
+      {
+        "uuid": "7abdf8cc5aed4bdc9d7c46507955aae9",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.excps)/avg(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count,3600s)>{$EXCP_THRESHOLD}",
+        "name": "[1С/Менеджер кластера] Количество исключений свыше {$EXCP_THRESHOLD}",
+        "priority": "AVERAGE"
+      },
+      {
+        "uuid": "b8b387dfade748e186e1ac66f7f98307",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)>0",
+        "name": "[1С/Менеджер кластера] Нет запущенных процессов",
+        "priority": "HIGH",
+        "dependencies": [
+          {
+            "name": "[1С/Кластер] Отсутствуют все процессы кластера",
+            "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count)=0"
+          }
+        ]
+      },
+      {
+        "uuid": "2ef7a245df0a4a95b027154522d90db3",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rphost.excps)/avg(/Template App 1C Enterprise Work Server/1c.ws.rphost.count,3600s)>{$EXCP_THRESHOLD}",
+        "name": "[1С/Рабочий процесс] Количество исключений свыше {$EXCP_THRESHOLD}",
+        "priority": "AVERAGE"
+      },
+      {
+        "uuid": "c7f625e0bf52434297b261e44c81907b",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)>0",
+        "name": "[1С/Рабочий процесс] Нет запущенных процессов",
+        "priority": "HIGH",
+        "dependencies": [
+          {
+            "name": "[1С/Кластер] Отсутствуют все процессы кластера",
+            "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.ragent.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.count)=0 and last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count)=0"
+          }
+        ]
+      },
+      {
+        "uuid": "2c6d0a75fa6c494b83ecd318fe434e3f",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rphost.memory)/last(/Template App 1C Enterprise Work Server/1c.ws.ram)>{$RPHOST_MAX_MEM}",
+        "name": "[1С/Рабочий процесс] Превышено пороговое значение используемой памяти",
+        "priority": "AVERAGE"
+      },
+      {
+        "uuid": "6d83dbe4a92e48d09dbd2dfb3ce00e5d",
+        "expression": "avg(/Template App 1C Enterprise Work Server/1c.ws.rphost.count,5m)=last(/Template App 1C Enterprise Work Server/1c.ws.rphost.count) and count(/Template App 1C Enterprise Work Server/1c.ws.rphost.change,5m,,\"1\")>=3",
+        "name": "[1С/Рабочий процесс] Частые изменения в списке процессов",
+        "priority": "HIGH"
+      },
+      {
+        "uuid": "1fe2049374ae4ca7be6947a7cc06e334",
+        "expression": "last(/Template App 1C Enterprise Work Server/1c.ws.rmngr.memory)>=max(/Template App 1C Enterprise Work Server/1c.ws.rphost.memory,90s)",
+        "name": "[1С/Рабочий сервер] Объем памяти rmngr превышает объем rphost",
+        "priority": "HIGH"
+      }
+    ],
+    "graphs": [
+      {
+        "uuid": "22180711f677429cbd4ee477ce036273",
+        "name": "[1С/Рабочий сервер] Объем используемой памяти",
+        "graph_items": [
+          {
+            "color": "FF4000",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.ram"
+            }
+          },
+          {
+            "sortorder": "1",
+            "color": "FC6EA3",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.ragent.memory"
+            }
+          },
+          {
+            "sortorder": "2",
+            "color": "C7A72D",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rmngr.memory"
+            }
+          },
+          {
+            "sortorder": "3",
+            "color": "199C0D",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rphost.memory"
+            }
+          },
+          {
+            "sortorder": "4",
+            "color": "6C59DC",
+            "yaxisside": "RIGHT",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.ragent.count"
+            }
+          },
+          {
+            "sortorder": "5",
+            "color": "BA2A5D",
+            "yaxisside": "RIGHT",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rmngr.count"
+            }
+          },
+          {
+            "sortorder": "6",
+            "color": "0040FF",
+            "yaxisside": "RIGHT",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rphost.count"
+            }
+          },
+          {
+            "sortorder": "7",
+            "color": "F7941D",
+            "yaxisside": "RIGHT",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rphost.change"
+            }
+          }
+        ]
+      },
+      {
+        "uuid": "143aec0bda744594ac0b9dafd4cdfcbf",
+        "name": "[1С/Рабочий сервер] Объем памяти процессов",
+        "type": "STACKED",
+        "ymax_type_1": "ITEM",
+        "ymax_item_1": {
+          "host": "Template App 1C Enterprise Work Server",
+          "key": "1c.ws.ram"
+        },
+        "graph_items": [
+          {
+            "color": "199C0D",
+            "yaxisside": "RIGHT",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.ram"
+            }
+          },
+          {
+            "sortorder": "1",
+            "color": "2774A4",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rphost.memory"
+            }
+          },
+          {
+            "sortorder": "2",
+            "color": "F7941D",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rmngr.memory"
+            }
+          },
+          {
+            "sortorder": "3",
+            "color": "F63100",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.ragent.memory"
+            }
+          }
+        ]
+      },
+      {
+        "uuid": "acd87c375e2649068397010553604e15",
+        "name": "[1С/Рабочий сервер] Ошибки процессов",
+        "graph_items": [
+          {
+            "color": "199C0D",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.ragent.excps"
+            }
+          },
+          {
+            "sortorder": "1",
+            "color": "F63100",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rmngr.excps"
+            }
+          },
+          {
+            "sortorder": "2",
+            "color": "2774A4",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rphost.excps"
+            }
+          }
+        ]
+      },
+      {
+        "uuid": "8ae3ea6172cb487588abef4b2eedd811",
+        "name": "[1С/Рабочий сервер] Процессы сервера",
+        "show_triggers": "NO",
+        "graph_items": [
+          {
+            "color": "F63100",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.ragent.count"
+            }
+          },
+          {
+            "sortorder": "1",
+            "drawtype": "BOLD_LINE",
+            "color": "2774A4",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rmngr.count"
+            }
+          },
+          {
+            "sortorder": "2",
+            "color": "199C0D",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rphost.count"
+            }
+          },
+          {
+            "sortorder": "3",
+            "drawtype": "BOLD_LINE",
+            "color": "F7941D",
+            "yaxisside": "RIGHT",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.perfs[{$RAS_PORTS},{$RAS_TIMEOUT},{$RAS_USER},{$RAS_PASS}]"
+            }
+          },
+          {
+            "sortorder": "4",
+            "color": "0040FF",
+            "item": {
+              "host": "Template App 1C Enterprise Work Server",
+              "key": "1c.ws.rphost.change"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

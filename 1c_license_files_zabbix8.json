@@ -1,0 +1,188 @@
+{
+  "zabbix_export": {
+    "version": "8.0",
+    "template_groups": [
+      {
+        "uuid": "ee9eb2cc7db04ba59956d7c72a2fabdb",
+        "name": "Templates/Kaminsoft"
+      }
+    ],
+    "templates": [
+      {
+        "uuid": "692e4dde46a94a57bd73097f678b901f",
+        "template": "Template App 1C License Files",
+        "name": "Template App 1C License Files",
+        "description": "Мониторинг файлов программных лицензий 1С",
+        "groups": [
+          {
+            "name": "Templates/Kaminsoft"
+          }
+        ],
+        "items": [
+          {
+            "uuid": "c983972e5f204894aef19d6d13754b0d",
+            "name": "[1С/Лицензии] Число клиентских лицензий",
+            "type": "DEPENDENT",
+            "key": "1c.licenses.clients",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:\\d+:(\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.licenses.info"
+            },
+            "history": "90d"
+          },
+          {
+            "uuid": "ad7d789b8af44499b397b0c3c1b703eb",
+            "name": "[1С/Лицензии] Сводная информация",
+            "key": "1c.licenses.info",
+            "delay": "1h",
+            "history": "0",
+            "value_type": "TEXT",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Информация"
+              },
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ]
+          },
+          {
+            "uuid": "d724dd317fae4df286dc6bc0a1d2b9db",
+            "name": "[1С/Лицензии] Число серверных лицензий",
+            "type": "DEPENDENT",
+            "key": "1c.licenses.servers",
+            "tags": [
+              {
+                "tag": "Application",
+                "value": "[1С] Программные лицензии"
+              }
+            ],
+            "preprocessing": [
+              {
+                "type": "REGEX",
+                "parameters": [
+                  "summary:(\\d+):(\\d+)",
+                  "\\1"
+                ]
+              }
+            ],
+            "master_item": {
+              "key": "1c.licenses.info"
+            },
+            "history": "90d"
+          }
+        ],
+        "discovery_rules": [
+          {
+            "uuid": "1ebe0b51c4b74346b19f4e36c1fb2fa8",
+            "name": "[1C/Лицензии] Файлы лицензий",
+            "key": "1c.licenses.discovery",
+            "delay": "1h",
+            "item_prototypes": [
+              {
+                "uuid": "888a85e8847a416d89f57dc475754e9a",
+                "name": "[1С/Лицензии] Состояние файла лицензии ({#FILE})",
+                "key": "1c.license.check[{#PIN}-{#NUMBER}]",
+                "delay": "1h",
+                "value_type": "TEXT",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "trigger_prototypes": [
+                  {
+                    "uuid": "8a8e054b244f4d6faa4c2abfa76d2df5",
+                    "expression": "find(/Template App 1C License Files/1c.license.check[{#PIN}-{#NUMBER}],#3,\"like\",\"Ok\")=0",
+                    "name": "[1С/Лицензии] Файл лицензии {#FILE} не прошел проверку",
+                    "priority": "HIGH"
+                  }
+                ],
+                "history": "90d"
+              },
+              {
+                "uuid": "540921905aed4688b0f95cb6963b5cd7",
+                "name": "[1С/Лицензии] Срок действия ({#FILE})",
+                "type": "DEPENDENT",
+                "key": "1c.license.deadline[{#FILE}]",
+                "value_type": "TEXT",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "{#FILE}:\\w+:(.*)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.licenses.info"
+                },
+                "trigger_prototypes": [
+                  {
+                    "uuid": "36da2140c6ab47f6a0a651a0076eee7c",
+                    "expression": "date()>last(/Template App 1C License Files/1c.license.deadline[{#FILE}])",
+                    "name": "[1С/Лицензии] Истек срок действия лицензии ({#FILE})",
+                    "priority": "HIGH"
+                  }
+                ],
+                "history": "90d"
+              },
+              {
+                "uuid": "838938d2630743d0bcb71b2abc53154e",
+                "name": "[1С/Лицензии] Тип лицензии ({#FILE})",
+                "type": "DEPENDENT",
+                "key": "1c.license.type[{#FILE}]",
+                "value_type": "TEXT",
+                "tags": [
+                  {
+                    "tag": "Application",
+                    "value": "[1С] Программные лицензии"
+                  }
+                ],
+                "preprocessing": [
+                  {
+                    "type": "REGEX",
+                    "parameters": [
+                      "{#FILE}:(\\w+)",
+                      "\\1"
+                    ]
+                  }
+                ],
+                "master_item": {
+                  "key": "1c.licenses.info"
+                },
+                "history": "90d"
+              }
+            ],
+            "lifetime": "30d",
+            "enabled_lifetime_type": "DISABLE_NEVER"
+          }
+        ]
+      }
+    ]
+  }
+}
