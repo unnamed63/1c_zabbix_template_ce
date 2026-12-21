@@ -107,10 +107,20 @@ function check_cluster_process {
     if [[ -z ${PROCESS_UUID} ]]; then
         echo 0
     else
+        local lines
+        if [[ -n ${IS_WINDOWS} ]]; then
+            case "$1" in
+                rmngr|rphost) ;;
+                *) error "Expected rmngr or rphost" ;;
+            esac
+            lines=$(powershell.exe -NoProfile -NonInteractive -Command \
+                "Get-CimInstance Win32_Process -Filter \"Name='${1}.exe'\" -ErrorAction Stop | Select-Object -ExpandProperty CommandLine") \
+                || error "CIM query failed for ${1}.exe"
+        fi
         if [[ -z ${IS_WINDOWS} ]]; then
             pgrep "${1}" -a
-        else 
-            wmic path win32_process where "caption like '${1}.exe'" get commandline /format:csv
+        else
+            printf '%s\n' "$lines"
         fi | awk "/${PROCESS_UUID//$'\n'/|}|${2}/ { count++ } END { print count?count:0 }"
     fi
 
