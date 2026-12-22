@@ -2,6 +2,16 @@
 
 Форк [1c_zabbix_template_ce от Алексея Федотова](https://github.com/slothfk/1c_zabbix_template_ce) адаптирует мониторинг 1С для Zabbix 8.0 и современных Windows. Основные улучшения включают отказ от WMIC, нативный сбор памяти, сокращение запусков Bash и PowerShell, кэширование топологии кластеров и исправление расчёта блокировок.
 
+## Windows 11 и Windows Server 2025 без WMIC
+
+**Форк устраняет зависимость мониторинга 1С от устаревшей утилиты `wmic.exe`.** Оригинальные скрипты используют её для чтения командных строк процессов, Working Set и объёма физической памяти. На современных Windows эти проверки могут перестать работать из-за отсутствия исполняемого файла.
+
+- Microsoft объявила WMIC устаревшей начиная с Windows 10 21H1.
+- Windows 11 24H2 первоначально поставлялась без предустановленной WMIC. С августа 2026 года Microsoft указывает, что утилита удалена из Windows 11 24H2 и последующих версий и больше недоступна как дополнительный компонент. [Удалённые компоненты Windows 11](https://learn.microsoft.com/en-us/windows/whats-new/removed-features).
+- В Windows Server 2025 WMIC переведена в категорию компонентов по требованию (Feature on Demand). Microsoft рекомендует переходить на PowerShell или программные интерфейсы WMI. [Документация команды WMIC для Windows Server](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wmic), [устаревшие компоненты Windows Server 2025](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server-2025).
+
+Технология WMI продолжает поддерживаться. Форк использует PowerShell/CIM для Windows-проверок, а рекомендуемый [Windows-шаблон Zabbix 8.0](1c_work_server_windows_wmi_zabbix8.json) получает память и PID процессов через встроенный `wmi.getall` Zabbix Agent 2. Для общего объёма RAM применяется существующий нативный элемент `vm.memory.size[total]`. Эти проверки работают без запуска WMIC, Bash и PowerShell. Другие проверки 1С используют обновлённые Bash-скрипты и при необходимости PowerShell/CIM. Устанавливать WMIC для работы форка не требуется.
+
 [Установка и откат на Windows](scripts/README.md) · [Что изменилось](scripts/CHANGELOG.md) · [Исходный проект](https://github.com/slothfk/1c_zabbix_template_ce/tree/63a961bb0b0b3849acf37a03430d929abeba0df9)
 
 ## Отличия от оригинального проекта
