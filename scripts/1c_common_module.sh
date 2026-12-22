@@ -158,12 +158,54 @@ function check_clusters_cache {
 
     # Получим список менеджеров кластеров, в которых участвует данный сервер, следующего вида:
     #   <имя_сервера>:<номер_порта_0>[|<номер_порта_1>[|..<номер_порта_N>]]
-    readarray -t RMNGR_LIST < <( if [ -z "${IS_WINDOWS}" ]; then pgrep -ax rphost; else
-        powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name LIKE 'rphost%'\" | Select-Object -ExpandProperty CommandLine" | grep rphost; fi |
+    local manager_cache="${ZABBIX_1C_TOPOLOGY_CACHE_DIR:-${WORK_DIR}/ClusterTopology}/managers.txt"
+    local now cached_time cache_ok=0 line tmp snapshot port
+    local -a cached_managers=()
+    # Coalesce adjacent Windows checks; lost/missing cluster caches force a live query.
+    if [[ -n ${IS_WINDOWS} && ${1-} != lost && -r "$manager_cache" ]]; then
+        printf -v now '%(%s)T' -1
+        mapfile -t cached_managers < "$manager_cache"
+        cached_time=${cached_managers[0]-}
+        if [[ $cached_time =~ ^[0-9]{1,10}$ && ${#cached_managers[@]} -gt 1 ]] &&
+           (( now >= 10#$cached_time && now - 10#$cached_time < 60 )); then
+            cache_ok=1
+            for line in "${cached_managers[@]:1}"; do
+                [[ $line =~ ^[a-zA-Z0-9._-]+:[0-9]+(\|[0-9]+)*$ ]] || cache_ok=0
+            done
+            for port in ${RAS_PORTS//,/ }; do
+                [[ -s "${CLSTR_CACHE}_${port}" ]] || cache_ok=0
+            done
+        fi
+    fi
+    if (( cache_ok )); then
+        RMNGR_LIST=("${cached_managers[@]:1}")
+    elif [[ -n ${IS_WINDOWS} ]]; then
+        snapshot=$(set -o pipefail; powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter \"Name LIKE 'rphost%'\" -ErrorAction Stop | Select-Object -ExpandProperty CommandLine" |
+            grep rphost |
+            sed -r 's/.*-regport ([^ ]+).*/\0|\1/; s/.*-reghost ([^ ]+).*\|/\1:/' | sort -u |
+            awk -F: '{ if ( clstr_list[$1]== "" ) { clstr_list[$1]=$2 }
+                else { clstr_list[$1]=clstr_list[$1]"|"$2 } }
+                END { for ( i in clstr_list ) { print i":"clstr_list[i]} }') || error "Failed to query rphost cluster managers"
+        [[ -n $snapshot ]] || error "Empty rphost cluster manager list"
+        mapfile -t RMNGR_LIST <<< "$snapshot"
+        cache_ok=1
+        for line in "${RMNGR_LIST[@]}"; do
+            [[ $line =~ ^[a-zA-Z0-9._-]+:[0-9]+(\|[0-9]+)*$ ]] || cache_ok=0
+        done
+        if (( cache_ok )) && [[ -d ${manager_cache%/*} ]]; then
+            printf -v now '%(%s)T' -1
+            tmp="$manager_cache.$BASHPID.$RANDOM.tmp"
+            if ! { printf '%s\n' "$now" "${RMNGR_LIST[@]}" >| "$tmp" && mv -f -- "$tmp" "$manager_cache"; }; then
+                rm -f -- "$tmp"
+            fi
+        fi
+    else
+        readarray -t RMNGR_LIST < <( pgrep -ax rphost |
         sed -r 's/.*-regport ([^ ]+).*/\0|\1/; s/.*-reghost ([^ ]+).*\|/\1:/' | sort -u |
         awk -F: '{ if ( clstr_list[$1]== "" ) { clstr_list[$1]=$2 } \
             else { clstr_list[$1]=clstr_list[$1]"|"$2 } } \
             END { for ( i in clstr_list ) { print i":"clstr_list[i]} }' )
+    fi
 
     # Проверка необходимости обновления временного файла:
     #   - если временный файл не существует

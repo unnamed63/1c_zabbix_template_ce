@@ -16,7 +16,7 @@
         "uuid": "6e363c61459046aab79cc210625ccbd8",
         "template": "Template App 1C Enterprise Work Server",
         "name": "Template App 1C Enterprise Work Server",
-        "description": "Шаблон для мониторинга рабочего сервера 1С Предприятия\n\nПодробнее https://slothfk.github.io/1c_zabbix_template_ce/\n\nВариант для Windows (Zabbix 8.0): нативный опрос памяти и PID через WMI каждые 60 секунд.",
+        "description": "Шаблон для мониторинга рабочего сервера 1С Предприятия\n\nПодробнее https://slothfk.github.io/1c_zabbix_template_ce/\n\nВариант для Windows (Zabbix 8.0): нативный опрос памяти и PID через WMI каждые 60 секунд.\nОбщий объём RAM берётся из встроенного элемента vm.memory.size[total] шаблона Windows. Требуется наличие этого элемента на узле.",
         "groups": [
           {
             "name": "Templates/Applications"
@@ -447,7 +447,7 @@
           {
             "uuid": "d27a73b9342344fb8f63c5ec0664fe9c",
             "name": "[1С/Рабочий сервер] Объем памяти сервера",
-            "type": "ZABBIX_ACTIVE",
+            "type": "CALCULATED",
             "key": "1c.ws.ram",
             "delay": "1h",
             "history": "90d",
@@ -457,7 +457,8 @@
                 "tag": "Application",
                 "value": "[1С] Производительность"
               }
-            ]
+            ],
+            "params": "last(//vm.memory.size[total])"
           },
           {
             "uuid": "258ec3a57ff14f25abd9c6688133a1a2",
