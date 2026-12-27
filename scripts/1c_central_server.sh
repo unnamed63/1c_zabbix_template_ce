@@ -98,7 +98,10 @@ function get_infobases_restrictions {
     else 
         COMMAND_PREFIX=()
     fi
-    get_server_directory | xargs -I server_directory "${COMMAND_PREFIX[@]}" find server_directory -maxdepth 2 -name 1CV8Clst.lst -exec grep DBMS -A1 {} + |
+    local directories
+    directories=$(get_server_directory) || error "Cannot determine 1C data directory"
+    [[ -n $directories ]] || error "No 1C data directory"
+    printf '%s\n' "$directories" | xargs -I server_directory "${COMMAND_PREFIX[@]}" find server_directory -maxdepth 2 -name 1CV8Clst.lst -exec grep DBMS -A1 {} + |
         perl -pe 's/([^}],)\r?\n/\1/' |
         perl -pe 's/.*{(\w{8}-\w{4}-\w{4}-\w{4}-\w{12}),.+{([01]),([0-9]+),([0-9]+),.+},([01]),.*/IB#\1,\2,\3,\4,\5/' | 
         awk -v current_date="$(date +%Y%m%d%H%M%S)" -F, '{ if ( $2 == "1" && $3 < current_date && $4 > current_date ) { sl=1 } else { sl=0 }; print $1","sl","$5}'

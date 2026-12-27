@@ -153,6 +153,62 @@ function get_clusters_list {
 
 }
 
+# Select native queries only when the isolated configuration is explicitly installed.
+function use_native_1c_wmi {
+    [[ -n ${ZABBIX_1C_WMI_CONFIG-} || -e "$WORK_DIR/native-1c-wmi.conf" ]]
+}
+
+function native_1c_wmi {
+    local exe="${ZABBIX_1C_AGENT2_EXE:-C:/Program Files/Zabbix Agent 2/zabbix_agent2.exe}"
+    local config="${ZABBIX_1C_WMI_CONFIG:-$WORK_DIR/native-1c-wmi.conf}"
+    [[ -x $exe && -f $config && -r $config ]] || return 1
+    config=$(cygpath -am "$config") || return 1
+    local filter
+    case "$1" in
+        managers) filter="Name LIKE 'rphost%'" ;;
+        directories) filter="Name='ragent.exe'" ;;
+        *) return 2 ;;
+    esac
+    # Keep command lines inside the pipe. Return only normalized manager endpoints or data directories.
+    (
+        set -o pipefail
+        MSYS2_ARG_CONV_EXCL='*' "$exe" -c "$config" -t "wmi.getall[root\cimv2,\"SELECT Name,CommandLine FROM Win32_Process WHERE $filter\"]" 2>/dev/null |
+        /usr/bin/perl -MJSON::PP -e '
+            use strict;
+            use warnings;
+            my $mode = shift;
+            local $/;
+            my $raw = <STDIN>;
+            die "WMI result unavailable\n" unless defined($raw) && $raw =~ /\[s\|(\[.*\])\]\s*\z/s;
+            my $rows = eval { decode_json($1) };
+            die "Invalid WMI response\n" unless ref($rows) eq "ARRAY" && @$rows;
+            my (%hosts, %dirs);
+            for my $row (@$rows) {
+                my $cmd = $row->{CommandLine};
+                die "Missing process arguments\n" unless defined($cmd) && length($cmd);
+                if ($mode eq "managers") {
+                    my ($host) = $cmd =~ /(?:^|\s)-reghost\s+"?([a-z0-9._-]+)"?(?=\s|$)/i;
+                    my ($port) = $cmd =~ /(?:^|\s)-regport\s+"?([0-9]{1,5})"?(?=\s|$)/i;
+                    die "Invalid 1C manager endpoint\n" unless defined($host) && defined($port) && $port>0 && $port<=65535;
+                    $hosts{$host}{$port}=1;
+                } else {
+                    my ($quoted,$bare) = $cmd =~ /(?:^|\s)-d\s+(?:"([^"]+)"|([^"\s]+))/i;
+                    my $dir = defined($quoted) ? $quoted : $bare;
+                    die "Invalid 1C data directory\n" unless defined($dir) && $dir =~ m{^[a-z]:[\\/]}i && $dir !~ /[\x00-\x1f]/;
+                    $dir =~ s{\\}{/}g;
+                    $dir =~ s{^([a-z]):}{/$1}i;
+                    $dir =~ s{/+$}{};
+                    die "Empty data directory\n" if length($dir)<3;
+                    $dirs{$dir}=1;
+                }
+            }
+            binmode STDOUT, ":encoding(UTF-8)";
+            for my $host (sort keys %hosts) {print "$host:",join("|",sort keys %{$hosts{$host}}),"\n";}
+            for my $dir (sort keys %dirs) {print "$dir\n";}
+        ' "$1"
+    )
+}
+
 # Проверить актуальность файла списка кластеров
 function check_clusters_cache {
 
@@ -180,12 +236,16 @@ function check_clusters_cache {
     if (( cache_ok )); then
         RMNGR_LIST=("${cached_managers[@]:1}")
     elif [[ -n ${IS_WINDOWS} ]]; then
-        snapshot=$(set -o pipefail; powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter \"Name LIKE 'rphost%'\" -ErrorAction Stop | Select-Object -ExpandProperty CommandLine" |
-            grep rphost |
-            sed -r 's/.*-regport ([^ ]+).*/\0|\1/; s/.*-reghost ([^ ]+).*\|/\1:/' | sort -u |
-            awk -F: '{ if ( clstr_list[$1]== "" ) { clstr_list[$1]=$2 }
-                else { clstr_list[$1]=clstr_list[$1]"|"$2 } }
-                END { for ( i in clstr_list ) { print i":"clstr_list[i]} }') || error "Failed to query rphost cluster managers"
+        if use_native_1c_wmi; then
+            snapshot=$(native_1c_wmi managers) || error "Failed to query rphost via Zabbix Agent 2"
+        else
+            snapshot=$(set -o pipefail; powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter \"Name LIKE 'rphost%'\" -ErrorAction Stop | Select-Object -ExpandProperty CommandLine" |
+                grep rphost |
+                sed -r 's/.*-regport ([^ ]+).*/\0|\1/; s/.*-reghost ([^ ]+).*\|/\1:/' | sort -u |
+                awk -F: '{ if ( clstr_list[$1]== "" ) { clstr_list[$1]=$2 }
+                    else { clstr_list[$1]=clstr_list[$1]"|"$2 } }
+                    END { for ( i in clstr_list ) { print i":"clstr_list[i]} }') || error "Failed to query rphost cluster managers"
+        fi
         [[ -n $snapshot ]] || error "Empty rphost cluster manager list"
         mapfile -t RMNGR_LIST <<< "$snapshot"
         cache_ok=1
@@ -258,6 +318,9 @@ function get_processes_perfomance {
 function get_server_directory {
     if [ -z "${IS_WINDOWS}" ]; then
         pgrep -a ragent | sed -r 's/.*-d ([^ ]+).*/\1/'
+    elif use_native_1c_wmi; then
+        native_1c_wmi directories
+        return $?
     else
         powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='ragent.exe'\" | Select-Object -ExpandProperty CommandLine" | \
             grep ragent | sed -re 's/.*-d "([^"]+).*/\1/; s/^/\//; s/\\/\//g; s/://'
