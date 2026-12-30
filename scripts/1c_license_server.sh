@@ -18,10 +18,14 @@ function get_license_counts {
 
     CLSTR_LIST=${1##*#}
 
+    local -
+    set -o pipefail
     for CURR_CLSTR in ${CLSTR_LIST//;/ }; do
         # Выводим первую строку (строка формата), после чего формируем список уникальных сеансов для испключения
         #   повторного учета выданной лицензии в случае УО > 1 (см. #86)
-        ( { read -r ; echo "$REPLY" ; sort -u; } < <( get_sessions_list "${1%#*}" "${CURR_CLSTR%%,*}" license ) ) | 
+        local sessions
+        sessions=$(get_sessions_list "${1%#*}" "${CURR_CLSTR%%,*}" license) || return 1
+        { read -r; printf '%s\n' "$REPLY"; sort -u; } <<< "$sessions" |
         if [[ -s ${IB_CACHE} ]]; then
             awk -F':' -v OFS=':' -v hostname="${HOSTNAME,,}" -v cluster="CL#${CURR_CLSTR%%,*}" \
                 'FNR==NR{ if ($0 ~ "^"substr(cluster,4)) { split($0, ib_uuid, " "); sc["IB#"ib_uuid[2]]=0 }; next}
@@ -58,19 +62,23 @@ function get_license_counts {
                         print i,hc[i]?hc[i]:0,length(uc[i]),sc[i]?sc[i]:0,cc[i]?cc[i]:0,wc[i]?wc[i]:0 
                     } 
                 }'
-        fi
+        fi || return 1
     done
 
 }
 
 function used_license {
 
-    export MAX_THREADS=0 # Отключаем ограничение по количеству параллельно выполняемых задач
+    local -
+    set -o pipefail
+    local servers
     check_clusters_cache
+    servers=$(pop_clusters_list) || return 1
+    [[ -n $servers ]] || error "Нет кластеров RAS"
     readarray LIC_LIST < <( find /var/1C/licenses "${ALLUSERSPROFILE}/Application\ Data/1C/licenses" "${ALLUSERSPROFILE}/1C/licenses" \
         -maxdepth 1 -name "*.lic" -exec basename {} \; 2>/dev/null )
 
-    ( execute_tasks get_license_counts $( pop_clusters_list ) ) | \
+    ( execute_tasks get_license_counts $servers ) | \
         awk -F: -v OFS=':' -v hostname="${HOSTNAME,,}" -v lic_list="${LIC_LIST[*]}" '{
             switch ($0) {
                 case /^FMT#/: split($0,a,"#|:"); for (i in a) { f[a[i]]=i-1 }; break
@@ -99,20 +107,23 @@ function used_license {
 #  - ${2} - UUID кластера, к которому подключен сервер лицензирования
 function check_cluster_process {
 
-    RAC_PARAM=$(echo "${1}" | sed 's/rmngr/manager/; s/rphost/process/')
-    PROCESS_UUID=$(timeout -s HUP "${RAS_TIMEOUT}" rac "${RAC_PARAM}" list  --cluster "${2}"  ${RAS_AUTH} \
-        "$( awk -F# -v cluster="${2}" '$0 ~ cluster { print $1 }' "${CLSTR_CACHE}_"?(${RAS_PORTS//,/|}) )" 2>/dev/null | 
+    case "$1" in
+        rmngr) RAC_PARAM=manager ;;
+        rphost) RAC_PARAM=process ;;
+        *) error "$ERROR_UNKNOWN_PARAM" ;;
+    esac
+    local endpoint
+    endpoint=$(set -o pipefail; pop_clusters_list | awk -F# -v cluster="$2" 'index($2,cluster",")==1 || index($2,";"cluster",") {if (!found++) print $1}') || return 1
+    [[ -n $endpoint ]] || error "Не найден кластер RAS"
+    PROCESS_UUID=$(set -o pipefail; timeout -k 1s -s HUP "${RAS_TIMEOUT}" rac "${RAC_PARAM}" list  --cluster "${2}"  ${RAS_USER:+"--cluster-user=$RAS_USER"} ${RAS_PASSWORD:+"--cluster-pwd=$RAS_PASSWORD"} \
+        "$endpoint" 2>/dev/null |
         awk -v FS=" +: *" -v filter="${RAC_PARAM}" '( $0 ~ "^("filter"|host|)( |$)" ) { print $2}' | 
-        awk -v RS='' -v OFS=':' '$1=$1' | awk -F":" -v hostname="${HOSTNAME,,}" '( tolower($0) ~ ":"hostname ) { print $1 }')
+        awk -v RS='' -v OFS=':' '$1=$1' | awk -F":" -v hostname="${HOSTNAME,,}" '( tolower($0) ~ ":"hostname ) { print $1 }') || error "Ошибка rac при получении списка процессов"
     if [[ -z ${PROCESS_UUID} ]]; then
         echo 0
     else
         local lines
         if [[ -n ${IS_WINDOWS} ]]; then
-            case "$1" in
-                rmngr|rphost) ;;
-                *) error "Expected rmngr or rphost" ;;
-            esac
             lines=$(powershell.exe -NoProfile -NonInteractive -Command \
                 "Get-CimInstance Win32_Process -Filter \"Name='${1}.exe'\" -ErrorAction Stop | Select-Object -ExpandProperty CommandLine") \
                 || error "CIM query failed for ${1}.exe"

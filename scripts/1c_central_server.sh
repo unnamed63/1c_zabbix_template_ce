@@ -18,6 +18,8 @@ function get_clusters_sessions {
 
     CLSTR_LIST=${1##*#}
 
+    local -
+    set -o pipefail
     for CURR_CLSTR in ${CLSTR_LIST//;/ }; do
         get_sessions_list "${1%#*}" "${CURR_CLSTR%%,*}" | ( if [[ -s ${IB_CACHE} ]]; then
             awk -v cluster="CL#${CURR_CLSTR%%,*}" -v OFS=':' -F':' \
@@ -69,16 +71,21 @@ function get_clusters_sessions {
                         sc["ws",i]?sc["ws",i]:0,sc["hs",i]?sc["hs",i]:0,as[i]?as[i]:0,
                         asd["cl",i]?asd["cl",i]:0,asd["bg",i]?asd["bg",i]:0,
                         asd["ws",i]?asd["ws",i]:0,asd["hs",i]?asd["hs",i]:0,asu[i] } }'
-        fi )
+        fi ) || return 1
     done
 
 }
 
 function get_session_amounts {
 
+    local -
+    set -o pipefail
+    local servers
     check_clusters_cache
+    servers=$(pop_clusters_list self) || return 1
+    [[ -n $servers ]] || error "Нет кластеров RAS"
 
-    execute_tasks get_clusters_sessions $( pop_clusters_list self ) | \
+    execute_tasks get_clusters_sessions $servers | \
         awk -F: -v OFS=':' '{ print $0; 
             if ($1 !~ /^IB/) { sc["all"]+=$2; sc["bg"]+=$3; sc["hb"]+=$4; sc["ws"]+=$5; sc["hs"]+=$6; sc["as"]+=$7;
                 if ( asd["cl"] < $8 ) { asd["cl"]=$8; } 

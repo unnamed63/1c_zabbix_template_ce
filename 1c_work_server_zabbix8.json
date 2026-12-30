@@ -160,7 +160,7 @@
               {
                 "type": "REGEX",
                 "parameters": [
-                  "deadlock: (\\d+)",
+                  "(?:^|\\n)deadlock: (\\d+)",
                   "\\1"
                 ]
               }
@@ -193,7 +193,7 @@
               {
                 "type": "REGEX",
                 "parameters": [
-                  "lock: (\\d+)",
+                  "(?:^|\\n)lock: (\\d+)",
                   "\\1"
                 ]
               }
@@ -226,7 +226,7 @@
               {
                 "type": "REGEX",
                 "parameters": [
-                  "timeout: (\\d+)",
+                  "(?:^|\\n)timeout: (\\d+)",
                   "\\1"
                 ]
               }
@@ -261,7 +261,7 @@
               {
                 "type": "REGEX",
                 "parameters": [
-                  "wait: (\\d+.?\\d*)",
+                  "(?:^|\\n)wait: (\\d+(?:[.]\\d+)?)",
                   "\\1"
                 ]
               }

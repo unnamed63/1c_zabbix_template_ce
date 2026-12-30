@@ -21,7 +21,9 @@ source "${WORK_DIR}/1c_common_module.sh" 2>/dev/null || { echo "ОШИБКА: Н
 function license_check {
     [[ -z "${1}" ]] && error "${ERROR_UNKNOWN_PARAM}"
 
-    RESULT=$("${1}" license validate --name "${2}" --send-statistics false 2>/dev/null) && echo "Ok" || echo "${RESULT}"
+    RESULT=$(timeout -k 2s 15s "${1}" license validate --name "${2}" --send-statistics false 2>/dev/null) && { echo "Ok"; return; }
+    [[ -n $RESULT ]] || error "Ошибка ring license validate"
+    printf '%s\n' "$RESULT"
 }
 
 # Возвращает сводную информацию по файлам лицензий
@@ -49,8 +51,10 @@ function get_licenses_info {
 function get_license_list {
     [[ -z ${1} ]] && error "${ERROR_UNKNOWN_PARAM}"
     
-    "${1}" license list --send-statistics false 2>/dev/null | 
-        sed -re '/^$/d; s/([0-9]+)[-]([0-9]+)[^"]+"([0-9]+[.]lic)".*/\1 \2 \3/' | 
+    local lines
+    lines=$(timeout -k 2s 15s "${1}" license list --send-statistics false 2>/dev/null) || error "Ошибка ring license list"
+    printf '%s\n' "$lines" |
+        sed -nre 's/^([0-9]+)[-]([0-9]+)[^"]+"([0-9]+[.]lic)".*/\1 \2 \3/p' |
         awk -F' ' -v ORS='' 'BEGIN { print "{\"data\":[" } 
             { print (NR!=1?",":"")"{ \"{#NUMBER}\":\""$2"\",\"{#PIN}\":\""$1"\",\"{#FILE}\":\""$3"\" }" } 
         END { print "]}" }'

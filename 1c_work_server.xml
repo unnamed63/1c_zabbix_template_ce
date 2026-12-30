@@ -164,7 +164,7 @@
                     <preprocessing>
                         <step>
                             <type>REGEX</type>
-                            <params>deadlock: (\d+)
+                            <params>(?:^|\n)deadlock: (\d+)
 \1</params>
                         </step>
                     </preprocessing>
@@ -192,7 +192,7 @@
                     <preprocessing>
                         <step>
                             <type>REGEX</type>
-                            <params>lock: (\d+)
+                            <params>(?:^|\n)lock: (\d+)
 \1</params>
                         </step>
                     </preprocessing>
@@ -220,7 +220,7 @@
                     <preprocessing>
                         <step>
                             <type>REGEX</type>
-                            <params>timeout: (\d+)
+                            <params>(?:^|\n)timeout: (\d+)
 \1</params>
                         </step>
                     </preprocessing>
@@ -250,7 +250,7 @@
                     <preprocessing>
                         <step>
                             <type>REGEX</type>
-                            <params>wait: (\d+.?\d*)
+                            <params>(?:^|\n)wait: (\d+(?:[.]\d+)?)
 \1</params>
                         </step>
                     </preprocessing>
